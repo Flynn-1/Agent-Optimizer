@@ -1,7 +1,11 @@
 ---
 name: ao-scrape
 description: Uses scripts/scrape-code.mjs to produce compact symbol maps, capped search matches, and exact line slices without dumping whole files into context.
-version: 1.0.0
+license: MIT
+compatibility: Requires Node.js 18+ to run scripts/scrape-code.mjs.
+metadata:
+  author: Flynn-1
+  version: "1.0.0"
 ---
 
 # ao-scrape

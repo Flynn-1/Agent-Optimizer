@@ -58,11 +58,25 @@ test('fails on invalid evals/cases.json', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'ao-refs-eval-'));
   try {
     await mkdir(path.join(dir, 'evals'));
-    await writeFile(path.join(dir, 'SKILL.md'), '---\nname: demo\n---\n');
+    await writeFile(path.join(dir, 'SKILL.md'), '---\nname: demo\ndescription: Demo.\n---\n');
     await writeFile(path.join(dir, 'evals', 'cases.json'), JSON.stringify({ cases: [{ id: 'dup', prompt: 'x', expect: ['a'], avoid: [] }, { id: 'dup', prompt: 'y', expect: ['b'], avoid: ['c'] }] }));
     await assert.rejects(run('node', [script, dir]), (err) => {
       assert.match(err.stdout, /duplicate or missing id/);
       assert.match(err.stdout, /must be non-empty/);
+      return true;
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('fails on non-standard top-level frontmatter key', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'ao-refs-fm-'));
+  try {
+    await writeFile(path.join(dir, 'SKILL.md'), '---\nname: Bad_Name\nversion: 1.0.0\n---\n');
+    await assert.rejects(run('node', [script, dir]), (err) => {
+      assert.match(err.stdout, /non-standard frontmatter key "version"/);
+      assert.match(err.stdout, /invalid name "Bad_Name"/);
       return true;
     });
   } finally {

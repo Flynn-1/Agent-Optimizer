@@ -1,7 +1,11 @@
 ---
 name: agent-optimizer
 description: Enforces structured, token-efficient execution for AI coding agents. Use whenever planning, researching, auditing, debugging, scraping code, unslopping vague prompts, editing, reviewing, checkpointing/resuming paused work, or delegating — to save tokens, batch independent calls, double-verify root causes, write minimal high-signal comments, and finish more accurate work per turn.
-version: 1.2.2
+license: MIT
+compatibility: Works with any Agent Skills loader; Node.js 18+ optional for scripts/.
+metadata:
+  author: Flynn-1
+  version: "1.3.0"
 ---
 
 # Agent Optimizer

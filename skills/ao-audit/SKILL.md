@@ -1,7 +1,10 @@
 ---
 name: ao-audit
 description: Audits or debugs code via the shortest read-only path, then double-verifies every finding with What, Why, and How before answering.
-version: 1.0.0
+license: MIT
+metadata:
+  author: Flynn-1
+  version: "1.0.0"
 ---
 
 # ao-audit

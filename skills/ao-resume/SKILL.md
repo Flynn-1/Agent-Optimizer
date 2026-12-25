@@ -1,7 +1,10 @@
 ---
 name: ao-resume
 description: Saves a tiny (<12-line) checkpoint when paused or low on tokens, and resumes directly from Next step without re-reading finished work.
-version: 1.0.0
+license: MIT
+metadata:
+  author: Flynn-1
+  version: "1.0.0"
 ---
 
 # ao-resume

@@ -86,24 +86,48 @@ for (const src of sources) {
   }
 }
 
+const ALLOWED_KEYS = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
+const NAME_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+
+function checkFrontmatter(rel, text, expectedFolder = null) {
+  const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!fm) {
+    problems.push(`${rel}: missing YAML frontmatter`);
+    return;
+  }
+  const top = new Map();
+  for (const line of fm[1].split(/\r?\n/)) {
+    if (!line.trim() || /^\s/.test(line)) continue;
+    const kv = line.match(/^([a-z-]+):\s*(.*)$/);
+    if (!kv) continue;
+    const [, key, val] = kv;
+    if (!ALLOWED_KEYS.has(key)) problems.push(`${rel}: non-standard frontmatter key "${key}" (use metadata:)`);
+    top.set(key, val.trim());
+  }
+  const name = top.get('name') ?? '';
+  if (!name || name.length > 64 || !NAME_RE.test(name)) {
+    problems.push(`${rel}: invalid name "${name}" (must be lowercase a-z/0-9/hyphens, <=64 chars)`);
+  } else if (expectedFolder && name !== expectedFolder) {
+    problems.push(`${rel}: frontmatter name must match folder "${expectedFolder}"`);
+  }
+  const desc = top.get('description') ?? '';
+  if (desc.length > 1024) problems.push(`${rel}: description exceeds 1024 chars (${desc.length})`);
+  const compat = top.get('compatibility') ?? '';
+  if (compat.length > 500) problems.push(`${rel}: compatibility exceeds 500 chars (${compat.length})`);
+}
+
 for (const file of subskills) {
   const folder = path.basename(path.dirname(file));
   const text = await readFile(file, 'utf8');
-  const m = text.match(/^name:\s*([^\s]+)\s*$/m);
-  if (!m || m[1] !== folder) {
-    problems.push(`${path.relative(root, file)}: frontmatter name must match folder "${folder}"`);
-  }
+  const rel = path.relative(root, file);
+  checkFrontmatter(rel, text, folder);
   const bare = [...text.matchAll(/`((?:references|scripts|evals)\/[^`\s]+)`/g)];
   if (bare.length) {
-    problems.push(`${path.relative(root, file)}: use ../../ relative path instead of "${bare[0][1]}"`);
+    problems.push(`${rel}: use ../../ relative path instead of "${bare[0][1]}"`);
   }
 }
 
-const rootSkillText = await readFile(path.join(root, 'SKILL.md'), 'utf8');
-const rootName = rootSkillText.match(/^name:\s*([^\s]+)\s*$/m);
-if (!rootName) {
-  problems.push('SKILL.md: missing frontmatter name');
-}
+checkFrontmatter('SKILL.md', await readFile(path.join(root, 'SKILL.md'), 'utf8'));
 
 const casesPath = path.join(root, 'evals/cases.json');
 if (await exists(casesPath)) {

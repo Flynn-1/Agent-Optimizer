@@ -1,7 +1,10 @@
 ---
 name: ao-unslop
 description: Rewrites vague, sloppy, or typo-heavy prompts into 1 crisp, project-accurate ask before acting. Skips clear prompts to save tokens.
-version: 1.0.0
+license: MIT
+metadata:
+  author: Flynn-1
+  version: "1.0.0"
 ---
 
 # ao-unslop

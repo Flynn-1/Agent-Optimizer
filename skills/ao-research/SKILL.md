@@ -1,7 +1,10 @@
 ---
 name: ao-research
 description: Runs targeted, low-token deep research for complex or unfamiliar tasks, presents a concise verified brief, and waits for clear scope before editing.
-version: 1.0.0
+license: MIT
+metadata:
+  author: Flynn-1
+  version: "1.0.0"
 ---
 
 # ao-research

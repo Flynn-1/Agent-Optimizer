@@ -1,7 +1,10 @@
 ---
 name: ao-hygiene
 description: Keeps code diffs minimal and comments high-signal only — skips redundant narrating comments and unrelated refactors to save tokens.
-version: 1.0.0
+license: MIT
+metadata:
+  author: Flynn-1
+  version: "1.0.0"
 ---
 
 # ao-hygiene
