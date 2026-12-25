@@ -1,7 +1,7 @@
 ---
 name: agent-optimizer
-description: Enforces structured, token-efficient execution for AI coding agents. Use when planning, researching, editing, reviewing, or delegating work to reduce wasted tokens, avoid redundant reads and narration, batch independent calls, write minimal high-signal code comments, and finish more work per turn.
-version: 1.0.0
+description: Enforces structured, token-efficient execution for AI coding agents. Use whenever planning, researching, auditing, debugging, scraping code, unslopping vague prompts, editing, reviewing, checkpointing/resuming paused work, or delegating — to save tokens, batch independent calls, double-verify root causes, write minimal high-signal comments, and finish more accurate work per turn.
+version: 1.1.0
 ---
 
 # Agent Optimizer

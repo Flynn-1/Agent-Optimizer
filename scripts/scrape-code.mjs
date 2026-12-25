@@ -5,7 +5,7 @@
  *
  * Usage:
  *   node scripts/scrape-code.mjs map <path> [--max 80] [--json]
- *   node scripts/scrape-code.mjs search <pattern> <path> [--max 40] [--json]
+ *   node scripts/scrape-code.mjs search <pattern> <path> [--fixed] [--max 40] [--json]
  *   node scripts/scrape-code.mjs slice <file> <start> <end>
  */
 
@@ -22,6 +22,10 @@ const IGNORED_DIRS = new Set([
   'node_modules', '.git', 'dist', 'build', '.next', 'coverage', '.cache', '__pycache__', 'target', 'vendor',
 ]);
 
+// Skip huge generated/minified bundles so map/search never blow memory or output noise.
+const MAX_FILE_BYTES = 1024 * 1024;
+const IGNORED_FILE = /\.(?:min|bundle)\.(?:js|mjs|cjs|css)$/i;
+
 const SYMBOL_PATTERNS = [
   /^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/,
   /^\s*(?:export\s+)?(?:default\s+)?class\s+([A-Za-z_$][\w$]*)/,
@@ -34,23 +38,53 @@ const SYMBOL_PATTERNS = [
 ];
 
 function flagValue(args, name, fallback) {
-  const idx = args.indexOf(name);
-  if (idx === -1 || idx + 1 >= args.length) return fallback;
-  const n = Number(args[idx + 1]);
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === name && i + 1 < args.length) {
+      const n = Number(args[i + 1]);
+      if (Number.isFinite(n) && n > 0) return Math.floor(n);
+    }
+    if (args[i].startsWith(`${name}=`)) {
+      const n = Number(args[i].slice(name.length + 1));
+      if (Number.isFinite(n) && n > 0) return Math.floor(n);
+    }
+  }
+  return fallback;
 }
 
-async function collectFiles(target) {
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function compilePattern(pattern, fixed = false) {
+  if (fixed) return new RegExp(escapeRegex(pattern), 'i');
+  try {
+    return new RegExp(pattern, 'i');
+  } catch {
+    // Fall back to literal search so unescaped symbols like foo(bar) still work.
+    return new RegExp(escapeRegex(pattern), 'i');
+  }
+}
+
+async function collectFiles(target, isRoot = true) {
   const info = await stat(target).catch(() => null);
-  if (!info) throw new Error(`Path not found: ${target}`);
-  if (info.isFile()) return [target];
+  if (!info) {
+    if (isRoot) throw new Error(`Path not found: ${target}`);
+    return [];
+  }
+  if (info.isFile()) {
+    if (info.size > MAX_FILE_BYTES) return [];
+    return [target];
+  }
   const out = [];
   const entries = (await readdir(target, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
   for (const entry of entries) {
-    if (IGNORED_DIRS.has(entry.name)) continue;
+    if (IGNORED_DIRS.has(entry.name) || IGNORED_FILE.test(entry.name)) continue;
     const full = path.join(target, entry.name);
-    if (entry.isDirectory()) out.push(...(await collectFiles(full)));
-    else if (CODE_EXT.has(path.extname(entry.name).toLowerCase())) out.push(full);
+    if (entry.isDirectory()) out.push(...(await collectFiles(full, false)));
+    else if (entry.isFile() && CODE_EXT.has(path.extname(entry.name).toLowerCase())) {
+      const fstat = await stat(full).catch(() => null);
+      if (fstat && fstat.size <= MAX_FILE_BYTES) out.push(full);
+    }
   }
   return out;
 }
@@ -71,8 +105,8 @@ export function extractSymbols(text) {
   return { lineCount: lines.length, symbols };
 }
 
-export function searchLines(text, pattern, maxMatches = 40, fileLabel = '<input>') {
-  const re = new RegExp(pattern, 'i');
+export function searchLines(text, pattern, maxMatches = 40, fileLabel = '<input>', fixed = false) {
+  const re = pattern instanceof RegExp ? pattern : compilePattern(pattern, fixed);
   const lines = text.split(/\r?\n/);
   const matches = [];
   for (let i = 0; i < lines.length; i += 1) {
@@ -106,25 +140,28 @@ async function cmdMap(target, maxFiles, asJson) {
   if (files.length > maxFiles) console.log(`... ${files.length - maxFiles} more file(s) omitted (use --max)`);
 }
 
-async function cmdSearch(pattern, target, maxMatches, asJson) {
+async function cmdSearch(pattern, target, maxMatches, asJson, fixed) {
   const files = await collectFiles(target);
-  const matches = [];
+  const re = compilePattern(pattern, fixed);
+  const probe = [];
   for (const file of files) {
-    if (matches.length >= maxMatches) break;
+    if (probe.length > maxMatches) break;
     const text = await readFile(file, 'utf8');
     const rel = path.relative(process.cwd(), file) || file;
-    matches.push(...searchLines(text, pattern, maxMatches - matches.length, rel));
+    probe.push(...searchLines(text, re, maxMatches + 1 - probe.length, rel));
   }
+  const truncated = probe.length > maxMatches;
+  const matches = truncated ? probe.slice(0, maxMatches) : probe;
   if (asJson) {
-    console.log(JSON.stringify({ pattern, count: matches.length, matches }, null, 2));
+    console.log(JSON.stringify({ pattern, count: matches.length, truncated, matches }, null, 2));
     return;
   }
   if (!matches.length) {
-    console.log(`No matches for /${pattern}/i in ${files.length} file(s).`);
+    console.log(`No matches for ${pattern} in ${files.length} file(s).`);
     return;
   }
   for (const m of matches) console.log(`${m.file}:${m.line}: ${m.text}`);
-  if (matches.length >= maxMatches) console.log(`... capped at ${maxMatches} match(es) (use --max or narrow pattern)`);
+  if (truncated) console.log(`... capped at ${maxMatches} match(es) (use --max or narrow pattern)`);
 }
 
 async function cmdSlice(file, startRaw, endRaw) {
@@ -132,6 +169,10 @@ async function cmdSlice(file, startRaw, endRaw) {
   const end = Math.max(start, Number(endRaw) || start + 60);
   const lines = (await readFile(file, 'utf8')).split(/\r?\n/);
   const stop = Math.min(lines.length, end);
+  if (start > lines.length) {
+    console.log(`Start line ${start} is past EOF (${lines.length} line(s)).`);
+    return;
+  }
   for (let i = start; i <= stop; i += 1) {
     console.log(`${String(i).padStart(4)}| ${lines[i - 1]}`);
   }
@@ -141,16 +182,25 @@ async function cmdSlice(file, startRaw, endRaw) {
 async function main() {
   const args = process.argv.slice(2);
   const asJson = args.includes('--json');
-  const maxDefault = args[0] === 'search' ? 40 : 80;
-  const maxLimit = flagValue(args, '--max', maxDefault);
-  const positional = args.filter((a, i) => a !== '--json' && a !== '--max' && args[i - 1] !== '--max');
+  const fixed = args.includes('--fixed');
+  const positional = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i];
+    if (a === '--json' || a === '--fixed' || a.startsWith('--max=')) continue;
+    if (a === '--max') {
+      i += 1;
+      continue;
+    }
+    positional.push(a);
+  }
   const [cmd, a, b, c] = positional;
+  const maxLimit = flagValue(args, '--max', cmd === 'search' ? 40 : 80);
 
   if (cmd === 'map' && a) return cmdMap(a, maxLimit, asJson);
-  if (cmd === 'search' && a && b) return cmdSearch(a, b, maxLimit, asJson);
+  if (cmd === 'search' && a && b) return cmdSearch(a, b, maxLimit, asJson, fixed);
   if (cmd === 'slice' && a && b) return cmdSlice(a, b, c);
 
-  console.log('Usage:\n  node scripts/scrape-code.mjs map <path> [--max 80] [--json]\n  node scripts/scrape-code.mjs search <pattern> <path> [--max 40] [--json]\n  node scripts/scrape-code.mjs slice <file> <start> <end>');
+  console.log('Usage:\n  node scripts/scrape-code.mjs map <path> [--max 80] [--json]\n  node scripts/scrape-code.mjs search <pattern> <path> [--fixed] [--max 40] [--json]\n  node scripts/scrape-code.mjs slice <file> <start> <end>');
   process.exitCode = cmd ? 1 : 0;
 }
 

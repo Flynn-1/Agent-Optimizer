@@ -51,6 +51,24 @@ test('CLI map, search, and slice work on a temp directory', async () => {
     assert.match(searchOut, /app\.js:2: return 42;/);
     const sliceOut = (await run('node', [script, 'slice', file, '2', '2'])).stdout;
     assert.match(sliceOut, /2\|   return 42;/);
+    const eofOut = (await run('node', [script, 'slice', file, '99', '120'])).stdout;
+    assert.match(eofOut, /past EOF/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('search handles invalid regex fallback, --fixed, and exact max without false cap', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'ao-scrape-edge-'));
+  try {
+    const file = path.join(dir, 'edge.js');
+    await writeFile(file, 'const a = foo(bar);\nconst b = foo(bar);\n');
+    const exact = JSON.parse((await run('node', [script, 'search', 'foo(bar)', dir, '--fixed', '--max=2', '--json'])).stdout);
+    assert.equal(exact.count, 2);
+    assert.equal(exact.truncated, false);
+    const fallback = JSON.parse((await run('node', [script, 'search', 'foo(bar', dir, '--max=1', '--json'])).stdout);
+    assert.equal(fallback.count, 1);
+    assert.equal(fallback.truncated, true);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

@@ -86,6 +86,28 @@ for (const src of sources) {
   }
 }
 
+for (const file of subskills) {
+  const folder = path.basename(path.dirname(file));
+  const text = await readFile(file, 'utf8');
+  const m = text.match(/^name:\s*([^\s]+)\s*$/m);
+  if (!m || m[1] !== folder) {
+    problems.push(`${path.relative(root, file)}: frontmatter name must match folder "${folder}"`);
+  }
+}
+
+const casesPath = path.join(root, 'evals/cases.json');
+if (await exists(casesPath)) {
+  const data = JSON.parse(await readFile(casesPath, 'utf8'));
+  const seen = new Set();
+  for (const c of data.cases ?? []) {
+    if (!c.id || seen.has(c.id)) problems.push(`evals/cases.json: duplicate or missing id "${c.id}"`);
+    seen.add(c.id);
+    if (!c.prompt || !Array.isArray(c.expect) || !c.expect.length || !Array.isArray(c.avoid) || !c.avoid.length) {
+      problems.push(`evals/cases.json (${c.id}): prompt, expect[], and avoid[] must be non-empty`);
+    }
+  }
+}
+
 console.log(`Paths checked: ${pathCount}`);
 console.log(`Citations checked: ${citationCount}`);
 if (problems.length) {

@@ -61,8 +61,9 @@ git clone https://github.com/Flynn-1/Agent-Optimizer.git
 mkdir -p ~/.agents/skills
 cp -R Agent-Optimizer ~/.agents/skills/agent-optimizer
 
-# Optional: also expose standalone /ao-* subskills (requires Agent-Optimizer kept in place)
+# Optional: also expose standalone /ao-* subskills (symlink keeps ../../ references working)
 ln -s "$PWD"/Agent-Optimizer/skills/ao-* ~/.agents/skills/
+# For Claude Code / Copilot, link the same folders into ~/.claude/skills/ or ~/.copilot/skills/
 
 # Claude Code
 mkdir -p ~/.claude/skills
