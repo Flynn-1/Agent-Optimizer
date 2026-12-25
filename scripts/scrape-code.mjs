@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const CODE_EXT = new Set([
   '.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.jsx', '.tsx',
+  '.css', '.scss', '.sass', '.less', '.html', '.htm',
   '.py', '.go', '.rs', '.java', '.kt', '.swift', '.rb', '.php',
   '.c', '.h', '.cpp', '.cs', '.vue', '.svelte', '.sql', '.sh',
 ]);
