@@ -6,7 +6,7 @@ version: 1.0.0
 
 # ao-resume
 
-Read `../../references/resume-checkpoint.md` and apply it directly.
+Read `../../references/resume-checkpoint.md` (relative to the real `Agent-Optimizer` dir) and apply it directly.
 
 - Save a compact checkpoint before stopping or pausing (`Goal`, `Done`, `State`, `Next step`, `Decisions/blockers`).
 - On resume, read only the checkpoint and `git status --short` (or failing check); continue from **Next step**.

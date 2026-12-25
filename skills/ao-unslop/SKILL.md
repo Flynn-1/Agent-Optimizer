@@ -6,7 +6,7 @@ version: 1.0.0
 
 # ao-unslop
 
-Read `../../references/prompt-unslop.md` and apply it directly.
+Read `../../references/prompt-unslop.md` (relative to the real `Agent-Optimizer` dir) and apply it directly.
 
 - Keep already-clear prompts untouched.
 - Rewrite sloppy prompts into one grounded line (`**Optimized prompt:** ...`), then execute with minimal diff and no AI slop.

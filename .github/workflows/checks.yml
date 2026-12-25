@@ -24,3 +24,5 @@ jobs:
         run: node scripts/check-refs.mjs
       - name: Token budgets
         run: node scripts/token-budget.mjs
+      - name: Code scraper smoke test
+        run: node scripts/scrape-code.mjs map scripts

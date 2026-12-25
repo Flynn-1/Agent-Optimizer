@@ -6,7 +6,7 @@ version: 1.0.0
 
 # ao-research
 
-Read `../../references/research-first.md` and apply it directly.
+Read `../../references/research-first.md` (relative to the real `Agent-Optimizer` dir) and apply it directly.
 
 - List 1–3 exact unknowns first and search narrowly (no full-repo dumps).
 - Share a concise verified brief (findings, recommended approach, trade-offs).

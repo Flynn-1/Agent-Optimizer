@@ -119,11 +119,18 @@ export function searchLines(text, pattern, maxMatches = 40, fileLabel = '<input>
   return matches;
 }
 
+async function readTextIfSafe(file) {
+  const buf = await readFile(file);
+  if (buf.includes(0)) return null;
+  return buf.toString('utf8');
+}
+
 async function cmdMap(target, maxFiles, asJson) {
   const files = await collectFiles(target);
   const items = [];
   for (const file of files.slice(0, maxFiles)) {
-    const text = await readFile(file, 'utf8');
+    const text = await readTextIfSafe(file);
+    if (text === null) continue;
     const rel = path.relative(process.cwd(), file) || file;
     const { lineCount, symbols } = extractSymbols(text);
     items.push({ file: rel, lines: lineCount, symbols });
@@ -146,7 +153,8 @@ async function cmdSearch(pattern, target, maxMatches, asJson, fixed) {
   const probe = [];
   for (const file of files) {
     if (probe.length > maxMatches) break;
-    const text = await readFile(file, 'utf8');
+    const text = await readTextIfSafe(file);
+    if (text === null) continue;
     const rel = path.relative(process.cwd(), file) || file;
     probe.push(...searchLines(text, re, maxMatches + 1 - probe.length, rel));
   }

@@ -62,11 +62,14 @@ async function main() {
   const root = path.resolve(process.argv[2] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
   const results = await checkBudgets(root);
   let failed = false;
+  let totalTokens = 0;
   for (const r of results) {
     const status = r.ok ? 'OK  ' : 'FAIL';
     if (!r.ok) failed = true;
+    totalTokens += r.tokens;
     console.log(`${status} ${r.rel.padEnd(32)} ${String(r.lines).padStart(3)}/${r.limit.maxLines} lines   ~${String(r.tokens).padStart(4)}/${r.limit.maxTokens} tokens`);
   }
+  console.log(`Total: ${results.length} file(s), ~${totalTokens} est. tokens`);
   if (failed) process.exitCode = 1;
 }
 

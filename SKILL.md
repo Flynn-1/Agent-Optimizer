@@ -1,12 +1,12 @@
 ---
 name: agent-optimizer
 description: Enforces structured, token-efficient execution for AI coding agents. Use whenever planning, researching, auditing, debugging, scraping code, unslopping vague prompts, editing, reviewing, checkpointing/resuming paused work, or delegating — to save tokens, batch independent calls, double-verify root causes, write minimal high-signal comments, and finish more accurate work per turn.
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Agent Optimizer
 
-Do more accurate work in fewer tokens and fewer turns. Every rule below cuts waste without cutting verification.
+Do more accurate work in fewer tokens and fewer turns. Priority order when rules conflict: **correctness & safety > clear scope > token savings > brevity**.
 
 ## Core loop
 

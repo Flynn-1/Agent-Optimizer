@@ -93,6 +93,16 @@ for (const file of subskills) {
   if (!m || m[1] !== folder) {
     problems.push(`${path.relative(root, file)}: frontmatter name must match folder "${folder}"`);
   }
+  const bare = [...text.matchAll(/`((?:references|scripts|evals)\/[^`\s]+)`/g)];
+  if (bare.length) {
+    problems.push(`${path.relative(root, file)}: use ../../ relative path instead of "${bare[0][1]}"`);
+  }
+}
+
+const rootSkillText = await readFile(path.join(root, 'SKILL.md'), 'utf8');
+const rootName = rootSkillText.match(/^name:\s*([^\s]+)\s*$/m);
+if (!rootName) {
+  problems.push('SKILL.md: missing frontmatter name');
 }
 
 const casesPath = path.join(root, 'evals/cases.json');

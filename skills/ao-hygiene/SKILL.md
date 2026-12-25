@@ -6,7 +6,7 @@ version: 1.0.0
 
 # ao-hygiene
 
-Read `../../references/code-hygiene.md` and apply it directly.
+Read `../../references/code-hygiene.md` (relative to the real `Agent-Optimizer` dir) and apply it directly.
 
 - Change only what the task requires; no unrelated formatting or speculative abstractions.
 - Comment only non-obvious intent, constraints, invariants, or behavior changes.

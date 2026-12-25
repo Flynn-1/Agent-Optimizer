@@ -69,6 +69,9 @@ test('search handles invalid regex fallback, --fixed, and exact max without fals
     const fallback = JSON.parse((await run('node', [script, 'search', 'foo(bar', dir, '--max=1', '--json'])).stdout);
     assert.equal(fallback.count, 1);
     assert.equal(fallback.truncated, true);
+    await writeFile(path.join(dir, 'bin.js'), Buffer.from([0x66, 0x6f, 0x6f, 0x00, 0x62]));
+    const mapOut = JSON.parse((await run('node', [script, 'map', dir, '--json'])).stdout);
+    assert.equal(mapOut.items.some((i) => i.file.endsWith('bin.js')), false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
