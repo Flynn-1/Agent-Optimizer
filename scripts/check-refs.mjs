@@ -24,10 +24,19 @@ if (!(await exists(path.join(root, 'SKILL.md')))) {
 
 const optional = ['AGENTS.md', 'README.md', 'GEMINI.md', '.cursorrules', 'evals/README.md'].map((r) => path.join(root, r));
 const present = await Promise.all(optional.map(exists));
+const subskillsDir = path.join(root, 'skills');
+const subskills = [];
+if (await exists(subskillsDir)) {
+  for (const name of (await readdir(subskillsDir)).sort()) {
+    const file = path.join(subskillsDir, name, 'SKILL.md');
+    if (await exists(file)) subskills.push(file);
+  }
+}
 const sources = [
   path.join(root, 'SKILL.md'),
   ...optional.filter((_, i) => present[i]),
   ...(await listMarkdown(path.join(root, 'references'))),
+  ...subskills,
 ];
 
 const headingsCache = new Map();
@@ -51,11 +60,12 @@ for (const src of sources) {
   const rel = path.relative(root, src);
   const text = await readFile(src, 'utf8');
 
-  for (const m of text.matchAll(/`((?:references|scripts|evals)\/[^`\s]+)`/g)) {
+  for (const m of text.matchAll(/`((?:\.\.\/\.\.\/)?(?:references|scripts|evals)\/[^`\s]+)`/g)) {
     const p = m[1];
     if (/[<*…]/.test(p)) continue;
     pathCount += 1;
-    if (!(await exists(path.join(root, p)))) {
+    const base = p.startsWith('../../') ? path.dirname(src) : root;
+    if (!(await exists(path.join(base, p)))) {
       problems.push(`${rel}: missing path ${p}`);
     }
   }

@@ -7,6 +7,7 @@ Operating rules for agents working inside `Agent-Optimizer`.
 - `SKILL.md` — concise entry point loaded on trigger. Keep under 150 lines.
 - `references/` — focused guides loaded on demand (0–2 per task).
 - `scripts/token-budget.mjs` — checks line and estimated-token budgets for `SKILL.md`, `AGENTS.md`, and `references/*.md`.
+- `scripts/scrape-code.mjs` — token-lean code scraper (`map`, `search`, `slice`) for pinpointing symbols and line windows.
 - `scripts/check-refs.mjs` — checks referenced paths and `file.md › Heading` citations.
 - `evals/cases.json` — token-efficiency evaluation prompts.
 

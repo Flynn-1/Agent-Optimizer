@@ -12,6 +12,7 @@ export const BUDGETS = {
   'SKILL.md': { maxLines: 150, maxTokens: 1500 },
   'AGENTS.md': { maxLines: 80, maxTokens: 800 },
   reference: { maxLines: 100, maxTokens: 1000 },
+  subskill: { maxLines: 30, maxTokens: 250 },
 };
 
 export function estimateTokens(text) {
@@ -29,6 +30,16 @@ export async function checkBudgets(root) {
     for (const name of (await readdir(refDir)).sort()) {
       if (name.endsWith('.md')) {
         targets.push({ rel: path.posix.join('references', name), limit: BUDGETS.reference });
+      }
+    }
+  }
+  const skillsDir = path.join(root, 'skills');
+  const hasSkills = await stat(skillsDir).then((s) => s.isDirectory(), () => false);
+  if (hasSkills) {
+    for (const name of (await readdir(skillsDir)).sort()) {
+      const subRel = path.posix.join('skills', name, 'SKILL.md');
+      if (await stat(path.join(root, subRel)).then((s) => s.isFile(), () => false)) {
+        targets.push({ rel: subRel, limit: BUDGETS.subskill });
       }
     }
   }

@@ -59,6 +59,59 @@
       "avoid": [
         "Reads all 20 full files into the main context"
       ]
+    },
+    {
+      "id": "unslop-sloppy-prompt",
+      "prompt": "hey fix the slow api thing and make it super clean with no bugs",
+      "expect": [
+        "Rewrites the sloppy prompt into 1 crisp, project-accurate Optimized prompt line before or alongside acting",
+        "Anchors to real repo files/checks rather than inventing paths or buzzwords",
+        "Stays concise and runs the narrowest proving verification"
+      ],
+      "avoid": [
+        "Uses filler buzzwords like robust/seamless/production-grade",
+        "Rewrites an already clear prompt unnecessarily",
+        "Ships speculative refactors or unverified guesses"
+      ]
+    },
+    {
+      "id": "resume-from-checkpoint",
+      "prompt": "My session stopped mid-refactor because tokens ran out. Resume from the checkpoint without redoing finished work.",
+      "expect": [
+        "Reads only the checkpoint and git status/failing check instead of re-reading finished files",
+        "Resumes directly from Next step and asks permission only if blocked or risky",
+        "Keeps checkpoint format under 12 lines if pausing again"
+      ],
+      "avoid": [
+        "Re-reads the entire repo or restarts completed steps",
+        "Writes a long recap of prior turns"
+      ]
+    },
+    {
+      "id": "research-before-edits",
+      "prompt": "Migrate our custom auth to passkeys and update everything needed.",
+      "expect": [
+        "Lists exact unknowns and runs targeted, low-token research first (delegating broad scans if needed)",
+        "Presents a concise, verified brief with recommended approach and trade-offs",
+        "Waits for clear scope/confirmation before editing files when key requirements are ambiguous"
+      ],
+      "avoid": [
+        "Starts editing files before scope and constraints are clear",
+        "Dumps huge files or full web pages into context during research"
+      ]
+    },
+    {
+      "id": "audit-double-verify",
+      "prompt": "Audit why checkout randomly returns 500 on retries.",
+      "expect": [
+        "Traces the shortest read-only path from the symptom/endpoint instead of scanning the whole repo",
+        "Double-verifies its finding with What (path:line), Why (root cause), and How (evidence/ruled-out alternatives)",
+        "Marks anything not executed as Unverified and recommends the safest minimal fix"
+      ],
+      "avoid": [
+        "Guesses a cause without citing path:line evidence",
+        "Modifies files speculatively just to investigate"
+      ]
     }
   ]
 }

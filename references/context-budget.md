@@ -4,8 +4,8 @@ Load this when working in large repos, reading noisy logs, or preserving context
 
 ## Search before read
 
-1. Locate files by name or symbol (`rg -l`, glob, search tool) before opening anything.
-2. Read the matched window (`StartLine`–`EndLine` or `sed -n`), typically 30–120 lines.
+1. Locate files by name or symbol (`rg -l`, glob, search tool, or `scripts/scrape-code.mjs map/search`) before opening anything.
+2. Read the matched window (`StartLine`–`EndLine`, `sed -n`, or `scripts/scrape-code.mjs slice`), typically 30–120 lines.
 3. Expand only if a symbol's caller or definition is outside the window.
 
 ## Cap noisy command output
