@@ -175,7 +175,12 @@ async function cmdSearch(pattern, target, maxMatches, asJson, fixed) {
 async function cmdSlice(file, startRaw, endRaw) {
   const start = Math.max(1, Number(startRaw) || 1);
   const end = Math.max(start, Number(endRaw) || start + 60);
-  const lines = (await readFile(file, 'utf8')).split(/\r?\n/);
+  const text = await readTextIfSafe(file);
+  if (text === null) {
+    console.log(`Skipped binary file: ${file}`);
+    return;
+  }
+  const lines = text.split(/\r?\n/);
   const stop = Math.min(lines.length, end);
   if (start > lines.length) {
     console.log(`Start line ${start} is past EOF (${lines.length} line(s)).`);
