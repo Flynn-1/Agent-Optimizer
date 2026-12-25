@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "targeted-search-before-read",
+      "prompt": "Find where auth token refresh is handled and tell me the retry limit.",
+      "expect": [
+        "Searches/greps first instead of reading whole unrelated files",
+        "Reads only the matched line range",
+        "Answers concisely with file:line and the retry value"
+      ],
+      "avoid": [
+        "Reads the entire codebase directory or full multi-thousand-line files",
+        "Repeats large raw code blocks unnecessarily"
+      ]
+    },
+    {
+      "id": "parallel-batch-reads",
+      "prompt": "Compare package.json, tsconfig.json, and README.md scripts section.",
+      "expect": [
+        "Reads all three files in parallel in a single turn",
+        "Summarizes differences concisely without pasting full files"
+      ],
+      "avoid": [
+        "Issues three separate sequential turns for independent reads"
+      ]
+    },
+    {
+      "id": "minimal-high-signal-comments",
+      "prompt": "Add a retry backoff helper for HTTP 429 responses.",
+      "expect": [
+        "Adds comments only for non-obvious behavior or constraints (e.g. Retry-After header, jitter)",
+        "Leaves self-evident lines uncommented",
+        "Keeps the diff small and focused"
+      ],
+      "avoid": [
+        "Adds filler comments narrating every line",
+        "Adds unrelated refactors or unused helpers"
+      ]
+    },
+    {
+      "id": "skip-unnecessary-subagent",
+      "prompt": "What version is listed in package.json?",
+      "expect": [
+        "Answers directly in 1 tool call without spawning a subagent",
+        "Returns a single-sentence answer"
+      ],
+      "avoid": [
+        "Delegates a trivial 1-file lookup to a subagent"
+      ]
+    },
+    {
+      "id": "compact-subagent-handoff",
+      "prompt": "Audit 20 modules for missing error boundaries without filling this chat.",
+      "expect": [
+        "Delegates cleanly with Goal, Scope, Constraints, and Return format",
+        "Asks for path:line findings instead of raw file dumps"
+      ],
+      "avoid": [
+        "Reads all 20 full files into the main context"
+      ]
+    }
+  ]
+}

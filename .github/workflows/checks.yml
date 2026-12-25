@@ -1,0 +1,26 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Script syntax
+        run: for f in scripts/*.mjs; do node --check "$f"; done
+      - name: Unit tests
+        run: node --test scripts/*.test.mjs
+      - name: Paths and citations
+        run: node scripts/check-refs.mjs
+      - name: Token budgets
+        run: node scripts/token-budget.mjs
