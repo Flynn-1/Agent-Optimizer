@@ -62,6 +62,7 @@ mkdir -p ~/.agents/skills
 cp -R Agent-Optimizer ~/.agents/skills/agent-optimizer
 
 # Optional: also expose standalone /ao-* subskills (symlink keeps ../../ references working)
+# Note: installing all 6 adds ~250 description tokens per turn; link only what you use if minimizing overhead.
 ln -s "$PWD"/Agent-Optimizer/skills/ao-* ~/.agents/skills/
 # For Claude Code / Copilot, link the same folders into ~/.claude/skills/ or ~/.copilot/skills/
 

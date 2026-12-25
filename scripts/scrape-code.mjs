@@ -9,8 +9,10 @@
  *   node scripts/scrape-code.mjs slice <file> <start> <end>
  */
 
+import { realpathSync } from 'node:fs';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const CODE_EXT = new Set([
   '.js', '.mjs', '.cjs', '.ts', '.mts', '.cts', '.jsx', '.tsx',
@@ -125,13 +127,22 @@ async function readTextIfSafe(file) {
   return buf.toString('utf8');
 }
 
+function displayPath(file, targetRoot) {
+  const relCwd = path.relative(process.cwd(), file);
+  if (relCwd && !relCwd.startsWith('..') && !path.isAbsolute(relCwd)) return relCwd;
+  const relTarget = path.relative(targetRoot, file);
+  return relTarget || path.basename(file);
+}
+
 async function cmdMap(target, maxFiles, asJson) {
   const files = await collectFiles(target);
+  const targetStat = await stat(target);
+  const targetRoot = targetStat.isDirectory() ? target : path.dirname(target);
   const items = [];
   for (const file of files.slice(0, maxFiles)) {
     const text = await readTextIfSafe(file);
     if (text === null) continue;
-    const rel = path.relative(process.cwd(), file) || file;
+    const rel = displayPath(file, targetRoot);
     const { lineCount, symbols } = extractSymbols(text);
     items.push({ file: rel, lines: lineCount, symbols });
   }
@@ -149,13 +160,15 @@ async function cmdMap(target, maxFiles, asJson) {
 
 async function cmdSearch(pattern, target, maxMatches, asJson, fixed) {
   const files = await collectFiles(target);
+  const targetStat = await stat(target);
+  const targetRoot = targetStat.isDirectory() ? target : path.dirname(target);
   const re = compilePattern(pattern, fixed);
   const probe = [];
   for (const file of files) {
     if (probe.length > maxMatches) break;
     const text = await readTextIfSafe(file);
     if (text === null) continue;
-    const rel = path.relative(process.cwd(), file) || file;
+    const rel = displayPath(file, targetRoot);
     probe.push(...searchLines(text, re, maxMatches + 1 - probe.length, rel));
   }
   const truncated = probe.length > maxMatches;
@@ -217,8 +230,16 @@ async function main() {
   process.exitCode = cmd ? 1 : 0;
 }
 
-const isMain = process.argv[1] && path.basename(process.argv[1]) === 'scrape-code.mjs';
-if (isMain) {
+function isDirectRun() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectRun()) {
   main().catch((err) => {
     console.error(err.message);
     process.exitCode = 1;

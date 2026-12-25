@@ -1,9 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { checkBudgets, estimateTokens } from './token-budget.mjs';
+
+const run = promisify(execFile);
+const script = path.join(path.dirname(fileURLToPath(import.meta.url)), 'token-budget.mjs');
 
 test('estimateTokens uses ceil(length / 4)', () => {
   assert.equal(estimateTokens(''), 0);
@@ -22,6 +28,18 @@ test('checkBudgets flags an oversized SKILL.md', async () => {
     const ref = results.find((r) => r.rel === 'references/short.md');
     assert.equal(skill.ok, false);
     assert.equal(ref.ok, true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI runs when invoked through a symlink', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'ao-budget-link-'));
+  try {
+    const link = path.join(dir, 'token-budget.mjs');
+    await symlink(script, link);
+    const { stdout } = await run('node', [link]);
+    assert.match(stdout, /Total: \d+ file\(s\)/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
