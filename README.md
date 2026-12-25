@@ -92,6 +92,10 @@ node scripts/check-refs.mjs
 node scripts/token-budget.mjs
 ```
 
+## Developer
+
+Built by [Flynn-1](https://github.com/Flynn-1).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
